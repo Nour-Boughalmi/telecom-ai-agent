@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Environnement
+venv/
+__pycache__/
+*.pyc
+
+# Base vectorielle (trop lourde)
+data/chroma/
+
+# Modèles téléchargés
+*.bin
+*.pt
