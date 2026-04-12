@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import fastapi, uvicorn, jinja2, chromadb, sentence_transformers, pypdf, dotenv; print\\('All dependencies OK'\\)\")"
+    ]
+  }
+}

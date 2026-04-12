@@ -1,205 +1,150 @@
-# 📡 Telecom AI Agent
+# Telecom AI Agent
 
-Un assistant agent IA spécialisé en télécommunications — analyse réseau, diagnostic d'incidents, prédiction du churn et génération de configurations 5G.
+**Telecom AI Agent** | Python, Llama 3.3 70B, Groq, ChromaDB, Streamlit — *2025*
 
-
-
----
-
-## Demo
-
-![Demo](docs/demo.gif)
-
-> L'agent comprend les questions en langage naturel, choisit automatiquement les bons outils, et répond comme un expert réseau.
+- Built an AI agent using a **ReAct agentic loop** with **native tool calling** for telecom operations
+- Integrated a **RAG pipeline** (ChromaDB + SentenceTransformers) for semantic search over 3GPP specs and runbooks
+- Features: **network KPI analysis**, **incident root cause diagnosis**, **churn prediction**, and **5G gNodeB config generation**
 
 ---
 
-## Fonctionnalités
 
-- **Analyse KPIs réseau** — disponibilité, latence, débit, alertes par région
-- **Diagnostic d'incidents** — root cause analysis et actions correctives
-- **Prédiction du churn** — segmentation client et offres de rétention
-- **Génération de config 5G** — configuration automatique de nœuds gNodeB
-- **Base de connaissances RAG** — recherche sémantique dans tes documents télécom (3GPP, runbooks, procédures)
+
+> The agent understands natural language queries, automatically selects the right tool, and responds like a network expert.
+
+---
+
+## Features
+
+- **Network KPI Analysis** — availability, latency, throughput, and alerts per region
+- **Incident Diagnosis** — root cause analysis and corrective actions
+- **Churn Prediction** — customer segmentation and retention offers
+- **5G Config Generation** — automated gNodeB node configuration
+- **RAG Knowledge Base** — semantic search over telecom documents (3GPP, runbooks, procedures)
 
 ---
 
 ## Architecture
 
 ```
-utilisateur
-    ↓
-main.py          ← interface Streamlit (chat web)
-    ↓
-agent/agent.py   ← boucle ReAct : LLM + décision outil
-    ↓                    ↓
-API Groq/        agent/tools.py   ← outils télécom métier
-            ↓
-                 rag/pipeline.py  ← RAG ChromaDB (docs internes)
-                       ↓
-                 data/docs/       ← tes PDFs / TXTs télécom
+user
+  ↓
+app.py            ← web chat interface
+  ↓
+agent/agent.py    ← ReAct loop: LLM + tool decision
+  ↓                      ↓
+Groq API          agent/tools.py    ← telecom business tools
+                         ↓
+                  rag/pipeline.py   ← ChromaDB RAG
+                         ↓
+                  data/docs/        ← your PDFs / TXTs
 ```
 
-### Flux d'une requête
+### Request flow
 
 ```
-"Diagnostique le ticket INC-4521"
-    → L'agent envoie au LLM avec la liste des outils
-    → Le LLM décide : diagnose_incident(ticket_id="INC-4521")
-    → Python exécute la fonction → retourne root cause + actions
-    → Le LLM formule la réponse finale en langage naturel
-    → Streamlit affiche la réponse
+"Diagnose ticket INC-4521"
+  → Agent sends message to LLM with tool list
+  → LLM decides: diagnose_incident(ticket_id="INC-4521")
+  → Python executes the function → returns root cause + actions
+  → LLM formats the final response in natural language
 ```
 
-### Stack technique
+### Tech Stack
 
-| Composant | Technologie |
-|---|---|
-| Interface | Streamlit |
-| LLM | Llama 3.3 70B via Groq  |
-| Agent loop | ReAct pattern (tool calling natif) |
-| RAG | ChromaDB + SentenceTransformers |
-| Embeddings | all-MiniLM-L6-v2 |
-| Langage | Python 3.11 |
+| Component  | Technology                        |
+|------------|-----------------------------------|
+| Interface  | Streamlit / Flask                 |
+| LLM        | Llama 3.3 70B via Groq            |
+| Agent loop | ReAct pattern (native tool calling)|
+| RAG        | ChromaDB + SentenceTransformers   |
+| Embeddings | all-MiniLM-L6-v2                  |
+| Language   | Python 3.11                       |
 
 ---
 
-## Structure du projet
+## Project Structure
 
 ```
 telecom-agent/
-├── main.py              # Interface Streamlit
 ├── agent/
-│   ├── __init__.py
-│   ├── agent.py         # Boucle agent + system prompt
-│   └── tools.py         # Outils télécom + définitions JSON
+│   ├── agent.py         # Agent loop + system prompt
+│   └── tools.py         # Telecom tools + JSON definitions
 ├── rag/
-│   ├── __init__.py
-│   └── pipeline.py      # Ingestion docs + recherche sémantique
+│   └── pipeline.py      # Doc ingestion + semantic search
 ├── data/
-│   └── docs/            # Dépose ici tes PDFs/TXTs télécom
-├── .env.example         # Modèle de configuration
-├── requirements.txt
-├── environment.yml
-└── README.md
+│   └── docs/            # Drop your telecom PDFs/TXTs here
+├── app.py
+├── templates/
+│   └── index.html
+├── .env.example
+└── requirements.txt
 ```
 
 ---
 
 ## Installation
 
-### Prérequis
-
-- Python 3.11
--Conda ou Pip
-- Un compte [Groq](https://console.groq.com) (gratuit) 
-
-### Avec Conda 
+**Prerequisites:** Python 3.11, a free [Groq](https://console.groq.com) API key.
 
 ```bash
-# Cloner le projet
-git clone https://github.com/Boughalmi-Nour/telecom-ai-agent.git
-cd telecom-ai-agent
-
-# Créer et activer l'environnement
-conda env create -f environment.yml
-conda activate telecom-agent
-
-# Configurer les clés API
-cp .env.example .env
-# Édite .env et remplis ta clé API
-```
-
-### Avec pip
-
-```bash
-git clone https://github.com/Boughalmi-Nour/telecom-ai-agent.git
+git clone https://github.com/Nour-Boughalmi/telecom-ai-agent.git
 cd telecom-ai-agent
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env   # then fill in your API key
 ```
 
 ---
 
 ## Configuration
 
-Crée un fichier `.env` à la racine :
+Create a `.env` file at the root:
 
 ```env
-# Groq (gratuit) — recommandé pour débuter
 GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxx
-
-
-Obtenir une clé Groq gratuite → [console.groq.com](https://console.groq.com)
-
----
-
-## Lancement
-
-```bash
-conda activate telecom-agent
-streamlit run main.py
 ```
 
-L'interface s'ouvre automatiquement sur `http://localhost:8501`
+---
+
+## Run
+
+```bash
+streamlit run app.py
+```
+
+App available at `http://localhost:8501`
 
 ---
 
-## Ajouter des documents à la base de connaissances
+## Usage Examples
 
-Dépose tes fichiers dans `data/docs/` :
+| Query | Tool triggered |
+|-------|---------------|
+| "Analyze KPIs for the North region" | `analyze_network` |
+| "Diagnose ticket INC-4521" | `diagnose_incident` |
+| "Predict churn for Premium customers" | `predict_churn` |
+| "Generate config for gNodeB site-42" | `generate_5g_config` |
+| "What is handover in 5G NR?" | `search_knowledge_base` (RAG) |
+
+---
+
+## Adding Documents to the Knowledge Base
+
+Drop your files into `data/docs/`:
 
 ```
 data/docs/
 ├── spec_5g_nr.pdf
-├── procedures_incidents.txt
-└── architecture_core_network.md
+├── incident_procedures.txt
+└── core_network_architecture.md
 ```
 
-Formats supportés : `.pdf`, `.txt`, `.md`
+Supported formats: `.pdf`, `.txt`, `.md`
 
-Puis clique sur **"Réindexer les documents"** dans la sidebar de l'interface.
-
----
-
-## Exemples d'utilisation
-
-| Question | Outil activé |
-|---|---|
-| "Analyse les KPIs de la région Nord" | `analyze_network` |
-| "Diagnostique le ticket INC-4521" | `diagnose_incident` |
-| "Prédit le churn des clients Premium" | `predict_churn` |
-| "Génère la config du gNodeB site-42" | `generate_5g_config` |
-| "Qu'est-ce que le handover en 5G NR ?" | `search_knowledge_base` (RAG) |
+Then click **"Re-index documents"** in the sidebar.
 
 ---
 
-## Faire une démo
+## Author
 
-### Option 1 — Démo locale (la plus simple)
-
-Lance l'app en local et partage ton écran.
-
-```bash
-streamlit run main.py
-```
-
-
----
-
-## Évolutions possibles
-
-- Connecter les outils à de vraies APIs OSS/BSS
-- Ajouter l'authentification utilisateur
-- Intégrer un tableau de bord KPIs en temps réel
-- Fine-tuner un modèle sur des données télécom propriétaires
-- Ajouter la mémoire long-terme avec une base de données
-
----
-
-## Auteur
-
-Réalisé par **[Boughalmi Nour]** — Stage IA Générative Télécom — 2025
-
----
-
+Built by **Boughalmi Nour** — Generative AI Internship, Telecom — 2025
