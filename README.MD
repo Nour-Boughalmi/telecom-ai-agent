@@ -1,6 +1,6 @@
 # Telecom AI Agent
 
-**Telecom AI Agent** | Python, Llama 3.3 70B, Groq, ChromaDB, Streamlit — *2025*
+**Telecom AI Agent** | Python, Llama 3.3 70B, Groq, ChromaDB, Streamlit 
 
 - Built an AI agent using a **ReAct agentic loop** with **native tool calling** for telecom operations
 - Integrated a **RAG pipeline** (ChromaDB + SentenceTransformers) for semantic search over 3GPP specs and runbooks
@@ -112,7 +112,7 @@ GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxx
 streamlit run app.py
 ```
 
-App available at `http://localhost:8501`
+App available at `http://localhost:8000`
 
 ---
 
